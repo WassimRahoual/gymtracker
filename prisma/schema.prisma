@@ -1,0 +1,120 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id                String               @id @default(cuid())
+  name              String
+  email             String               @unique
+  password          String
+  role              String               @default("USER") // ADMIN, USER, COACH
+  avatar            String?
+  coachId           String?
+  coach             User?                @relation("CoachClients", fields: [coachId], references: [id])
+  clients           User[]               @relation("CoachClients")
+  workouts          Workout[]
+  createdTemplates  WorkoutTemplate[]    @relation("CreatedTemplates")
+  assignedTemplates TemplateAssignment[] @relation("AssignedTemplates")
+  measurements      BodyMeasurement[]
+  createdAt         DateTime             @default(now())
+  updatedAt         DateTime             @updatedAt
+}
+
+model Workout {
+  id        String     @id @default(cuid())
+  date      String
+  duration  Int
+  notes     String     @default("")
+  userId    String
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  exercises Exercise[]
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+}
+
+model Exercise {
+  id          String   @id @default(cuid())
+  name        String
+  muscleGroup String
+  order       Int      @default(0)
+  workoutId   String
+  workout     Workout  @relation(fields: [workoutId], references: [id], onDelete: Cascade)
+  sets        Set[]
+}
+
+model Set {
+  id         String   @id @default(cuid())
+  reps       Int
+  weight     Float
+  order      Int      @default(0)
+  exerciseId String
+  exercise   Exercise @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+}
+
+// ─── Templates (Coach prescriptions & personal routines) ─────
+
+model WorkoutTemplate {
+  id          String               @id @default(cuid())
+  name        String
+  description String               @default("")
+  creatorId   String
+  creator     User                 @relation("CreatedTemplates", fields: [creatorId], references: [id], onDelete: Cascade)
+  isPersonal  Boolean              @default(false)
+  exercises   TemplateExercise[]
+  assignments TemplateAssignment[]
+  createdAt   DateTime             @default(now())
+  updatedAt   DateTime             @updatedAt
+}
+
+model TemplateExercise {
+  id          String           @id @default(cuid())
+  name        String
+  muscleGroup String
+  order       Int              @default(0)
+  templateId  String
+  template    WorkoutTemplate  @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  sets        TemplateSet[]
+}
+
+model TemplateSet {
+  id                 String           @id @default(cuid())
+  targetReps         Int
+  suggestedWeight    Float?
+  order              Int              @default(0)
+  templateExerciseId String
+  templateExercise   TemplateExercise @relation(fields: [templateExerciseId], references: [id], onDelete: Cascade)
+}
+
+model TemplateAssignment {
+  id         String          @id @default(cuid())
+  templateId String
+  template   WorkoutTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  clientId   String
+  client     User            @relation("AssignedTemplates", fields: [clientId], references: [id], onDelete: Cascade)
+  assignedAt DateTime        @default(now())
+
+  @@unique([templateId, clientId])
+}
+
+// ─── Body Measurements ──────────────────────────────────────
+
+model BodyMeasurement {
+  id        String   @id @default(cuid())
+  date      String   // YYYY-MM-DD
+  weight    Float?   // kg
+  bodyFat   Float?   // %
+  chest     Float?   // cm
+  waist     Float?   // cm
+  hips      Float?   // cm
+  arms      Float?   // cm
+  thighs    Float?   // cm
+  notes     String   @default("")
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+}

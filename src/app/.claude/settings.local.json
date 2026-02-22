@@ -1,0 +1,34 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm view:*)",
+      "WebFetch(domain:www.prisma.io)",
+      "Bash(npm install:*)",
+      "Bash(npx prisma generate:*)",
+      "Bash(npx prisma db push:*)",
+      "Bash(node prisma/seed.mjs:*)",
+      "Bash(npm run build:*)",
+      "mcp__Claude_Preview__preview_start",
+      "Bash(ls:*)",
+      "Bash(node -e:*)",
+      "Bash(netstat:*)",
+      "Bash(taskkill:*)",
+      "WebFetch(domain:exercisedb-api.vercel.app)",
+      "WebFetch(domain:github.com)",
+      "WebFetch(domain:wger.de)",
+      "WebFetch(domain:edb-docs.up.railway.app)",
+      "Bash(curl:*)",
+      "mcp__sequential-thinking__sequentialthinking",
+      "Bash(\"C:/Users/wraho/dev/gymtracker/public/icons/icon-192.svg\":*)",
+      "Bash(\"C:/Users/wraho/dev/gymtracker/public/icons/icon-512.svg\":*)",
+      "Bash(gh auth status:*)",
+      "mcp__github__create_repository",
+      "Bash(gh repo create:*)",
+      "Bash(git init:*)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(git config:*)",
+      "Bash(git rm:*)"
+    ]
+  }
+}
